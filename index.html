@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- displays site properly based on user's device -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,100..700;1,100..700&display=swap"
+    rel="stylesheet" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./images/favicon-32x32.png" />
+  <link rel="stylesheet" href="output.css" />
+  <title>Frontend Mentor | Todo app</title>
+
+  <!-- Feel free to remove these styles or customise in your own stylesheet 👍 -->
+  <style>
+    .attribution {
+      font-size: 0.6875rem;
+      text-align: center;
+    }
+
+    .attribution a {
+      color: hsl(228, 45%, 44%);
+    }
+  </style>
+</head>
+
+<body class="font-['Josefin_Sans'] bg-body">
+  <main class="relative">
+    <div class="absolute inset-0">
+      <div class="hidden md:block">
+        <img class="hidden" id="darkHead" src="images/bg-desktop-dark.jpg" alt="" />
+        <img id="lightHead" src="images/bg-desktop-light.jpg" alt="">
+      </div>
+      <div class="block md:hidden">
+        <img class="hidden w-full h-full" id="darkMobile" src="images/bg-mobile-dark.jpg" alt="">
+        <img class="w-full h-full" id="lightMobile" src="images/bg-mobile-light.jpg" alt="">
+      </div>
+    </div>
+    <section class="relative z-50 top-20 md:top-30  max-w-lg md:mx-auto mx-7">
+      <div class="flex justify-between items-center mb-8">
+        <h2 class="lg:text-4xl text-3xl tracking-[0.4em] font-bold uppercase text-white">Todo</h2>
+        <div class="themeToggle cursor-pointer" onclick="changeMode()">
+          <img class="" id="lightMode" src="images/icon-moon.svg" alt="" />
+          <img class="hidden" id="darkMode" src="images/icon-sun.svg" alt="" />
+        </div>
+      </div>
+
+      <div class="flex gap-2 mb-6">
+        <input id="todo-input" type="text" placeholder="Create a new task..."
+          class="flex-1 rounded-sm px-10 py-3 placeholder:text-placeholder bg-inputCardBG text-white focus:outline-none focus:border-none" />
+        <button id="add-btn" class="hidden bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800">
+          Add
+        </button>
+      </div>
+      <div class="bg-inputCardBG border-none rounded-sm">
+        <!-- List -->
+        <ul id="todo-list" class=""></ul>
+        <!-- Footer -->
+        <div class="flex items-center justify-between text-sm px-5 py-3 text-footerText">
+          <span id="tasks-left">0 tasks left</span>
+
+          <div class="lg:flex gap-2 hidden">
+            <button class="filter-btn font-bold text-Blue-500 cursor-pointer hover:text-inputText" data-filter="all">
+              All
+            </button>
+            <button class="filter-btn cursor-pointer hover:text-inputText" data-filter="active">Active</button>
+            <button class="filter-btn cursor-pointer hover:text-inputText" data-filter="completed">
+              Completed
+            </button>
+          </div>
+
+          <button id="clear-completed" class="hover:text-clearHover cursor-pointer">
+            Clear Completed
+          </button>
+        </div>
+      </div>
+      <!--  -->
+      <div class="lg:hidden bg-inputCardBG  px-5 py-3 text-footerText mt-5 flex justify-center">
+        <div class="flex gap-5">
+          <button class="filter-btn font-bold text-Blue-500 cursor-pointer" data-filter="all">
+            All
+          </button>
+          <button class="filter-btn cursor-pointer" data-filter="active">Active</button>
+          <button class="filter-btn cursor-pointer" data-filter="completed">
+            Completed
+          </button>
+        </div>
+      </div>
+      <!--  -->
+      <footer class="attribution visible">
+        Challenge by
+        <a href="https://www.frontendmentor.io?ref=challenge">Frontend Mentor</a>. Coded by <a href="#">Your Name
+          Here</a>.
+      </footer>
+    </section>
+  </main>
+  <!--  -->
+  <script>
+    const input = document.getElementById("todo-input");
+    const addBtn = document.getElementById("add-btn");
+    const list = document.getElementById("todo-list");
+    const tasksLeft = document.getElementById("tasks-left");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const clearCompletedBtn = document.getElementById("clear-completed");
+
+    let currentFilter = "all";
+    let draggedItem = null;
+
+    addBtn.addEventListener("click", addTodo);
+    input.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") addTodo();
+    });
+
+    function addTodo() {
+      const text = input.value.trim();
+      if (!text) return;
+
+      const li = document.createElement("li");
+      li.className =
+        "flex items-center justify-between border-b border-borderColor px-5 py-2.5 text-inputText cursor-pointer group";
+      li.draggable = true;
+
+      const left = document.createElement("div");
+      left.className = "flex items-center gap-3";
+
+      const checkboxWrap = document.createElement("div");
+      checkboxWrap.className = "relative w-5 h-5 flex items-center justify-center shrink-0";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.className =
+        "peer w-5 h-5 appearance-none border border-gray-400 hover:border-[linear-gradient(135deg,hsl(192,100%,67%),hsl(280,87%,65%))] checked:border-transparent checked:bg-[linear-gradient(135deg,hsl(192,100%,67%),hsl(280,87%,65%))] rounded-full cursor-pointer";
+
+      const checkmark = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      checkmark.setAttribute("width", "11");
+      checkmark.setAttribute("height", "9");
+      checkmark.setAttribute("viewBox", "0 0 11 9");
+      checkmark.innerHTML = '<path fill="none" stroke="#FFF" stroke-width="2" d="M1 4.304L3.696 7l6-6"/>';
+      checkmark.setAttribute("class", "absolute pointer-events-none hidden peer-checked:block");
+
+      checkboxWrap.appendChild(checkbox);
+      checkboxWrap.appendChild(checkmark);
+
+      const span = document.createElement("span");
+      span.textContent = text;
+
+      const del = document.createElement("button");
+      del.textContent = "✕";
+      del.className = "text-gray-400 invisible group-hover:visible text-lg";
+
+      left.appendChild(checkboxWrap);
+      left.appendChild(span);
+      li.appendChild(left);
+      li.appendChild(del);
+      list.appendChild(li);
+
+      input.value = "";
+
+      // ✅ Checkbox
+      checkbox.addEventListener("change", () => {
+        span.classList.toggle("line-through", checkbox.checked);
+        span.classList.toggle("text-Purple-600", checkbox.checked);
+        update();
+      });
+
+      // ❌ Delete
+      del.addEventListener("click", () => {
+        li.remove();
+        update();
+      });
+
+      // 🎯 DRAG START
+      li.addEventListener("dragstart", () => {
+        draggedItem = li;
+        li.classList.add("opacity-50");
+      });
+
+      // DRAG END
+      li.addEventListener("dragend", () => {
+        li.classList.remove("opacity-50");
+        draggedItem = null;
+      });
+
+      // DRAG OVER
+      li.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        li.classList.add("border-black");
+      });
+
+      // DRAG LEAVE
+      li.addEventListener("dragleave", () => {
+        li.classList.remove("border-black");
+      });
+
+      // DROP
+      li.addEventListener("drop", () => {
+        li.classList.remove("border-black");
+
+        if (draggedItem !== li) {
+          const items = [...list.children];
+          const draggedIndex = items.indexOf(draggedItem);
+          const targetIndex = items.indexOf(li);
+
+          if (draggedIndex < targetIndex) {
+            list.insertBefore(draggedItem, li.nextSibling);
+          } else {
+            list.insertBefore(draggedItem, li);
+          }
+        }
+      });
+
+      update();
+    }
+
+    function update() {
+      const items = document.querySelectorAll("#todo-list li");
+      let activeCount = 0;
+
+      items.forEach((li) => {
+        const checkbox = li.querySelector("input");
+
+        if (!checkbox.checked) activeCount++;
+
+        if (currentFilter === "active") {
+          li.style.display = checkbox.checked ? "none" : "flex";
+        } else if (currentFilter === "completed") {
+          li.style.display = checkbox.checked ? "flex" : "none";
+        } else {
+          li.style.display = "flex";
+        }
+      });
+
+      tasksLeft.textContent = `${activeCount} task${activeCount !== 1 ? "s" : ""} left`;
+    }
+
+    // 🔎 Filters
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.dataset.filter;
+
+        filterBtns.forEach((b) =>
+          b.classList.remove("font-bold", "text-Blue-500"),
+        );
+        btn.classList.add("font-bold", "text-Blue-500");
+
+        update();
+      });
+    });
+
+    // 🧹 Clear completed
+    clearCompletedBtn.addEventListener("click", () => {
+      const items = document.querySelectorAll("#todo-list li");
+
+      items.forEach((li) => {
+        const checkbox = li.querySelector("input");
+        if (checkbox.checked) li.remove();
+      });
+
+      update();
+    });
+  </script>
+  <!--  -->
+  <script>
+    const lightMode = document.getElementById("lightMode");
+    const darkMode = document.getElementById("darkMode");
+    const lightHead = document.getElementById("lightHead");
+    const darkHead = document.getElementById("darkHead");
+    const lightMobile = document.getElementById("lightMobile");
+    const darkMobile = document.getElementById("darkMobile");
+    const root = document.documentElement;
+
+    const isLight =
+      localStorage.theme === "light" ||
+      (!localStorage.theme &&
+        window.matchMedia("(prefers-color-scheme: light)").matches);
+
+    if (isLight) {
+      root.classList.add("light");
+      darkMode.classList.add("hidden");
+      lightMode.classList.remove("hidden");
+      lightHead.classList.remove("hidden");
+      darkHead.classList.add("hidden");
+      lightMobile.classList.remove("hidden");
+      darkMobile.classList.add("hidden");
+    } else {
+      root.classList.remove("light");
+      darkMode.classList.remove("hidden");
+      lightMode.classList.add("hidden");
+      lightHead.classList.add("hidden");
+      darkHead.classList.remove("hidden");
+      lightMobile.classList.add("hidden");
+      darkMobile.classList.remove("hidden");
+    }
+
+    function changeMode() {
+      if (root.classList.contains("light")) {
+        // Switch to light mode
+        root.classList.remove("light");
+        darkMode.classList.remove("hidden");
+        lightMode.classList.add("hidden");
+        lightHead.classList.add("hidden");
+        darkHead.classList.remove("hidden");
+        lightMobile.classList.add("hidden");
+        darkMobile.classList.remove("hidden");
+        localStorage.theme = "dark";
+      } else {
+        // Switch to dark mode
+        root.classList.add("light");
+        darkMode.classList.add("hidden");
+        lightMode.classList.remove("hidden");
+        lightHead.classList.remove("hidden");
+        darkHead.classList.add("hidden");
+        lightMobile.classList.remove("hidden");
+        darkMobile.classList.add("hidden");
+        localStorage.theme = "light";
+      }
+    }
+  </script>
+</body>
+
+</html>

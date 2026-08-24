@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {
+    /* --color-bg-hover: hsl(235, 24%, 25%); */
+    /* --color-text-secondary: hsl(234, 39%, 65%);  */
+    --color-Blue-500: hsl(220, 98%, 61%);
+    /*  */
+    --color-body: hsl(235, 21%, 11%);
+    --color-inputCardBG: hsl(235, 24%, 19%);
+    --color-placeholder: hsl(235, 16%, 43%);
+    --color-footerText: hsl(235, 16%, 43%);
+    --color-clearHover: hsl(236, 33%, 92%);
+    --color-inputText: hsl(236, 9%, 61%);
+    --color-linethrough: hsl(235, 16%, 43%);
+    --color-borderColor:hsl(237, 14%, 26%);
+
+}
+
+.light {
+    --color-body: hsl(0, 0%, 98%);
+    --color-inputCardBG: hsl(0, 0%, 100%);
+    --color-placeholder: hsl(236, 9%, 61%);
+    --color-footerText: hsl(236, 9%, 61%);
+    --color-clearHover: hsl(235, 19%, 35%);
+    --color-inputText: hsl(235, 19%, 35%);
+    --color-linethrough: hsl(233, 11%, 84%);
+    --color-borderColor:hsl(234, 39%, 85%);
+    /*  */
+    --color-Gray-50: hsl(0, 0%, 98%);
+    --color-Purple-300: hsl(234, 39%, 85%);
+    --color-Gray-300: hsl(233, 11%, 84%);
+    --color-Gray-600: hsl(236, 9%, 61%);
+    --color-Navy-850: hsl(235, 19%, 35%);
+}
